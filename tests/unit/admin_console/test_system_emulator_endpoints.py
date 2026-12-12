@@ -98,4 +98,4 @@ async def test_adb_endpoint_mutation_is_local_only_by_default(monkeypatch):
         )
 
     assert res.status_code == 403
-    assert "local-only" in res.json()["detail"]
+    assert "仅限本机" in res.json()["detail"]

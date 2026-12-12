@@ -172,7 +172,7 @@ async def get_session_details(session_id: str):
     """Retrieve details for a single automation session."""
     row = session_repo.get_session_by_id(session_id)
     if not row:
-        raise HTTPException(status_code=404, detail=f"Session {session_id} not found")
+        raise HTTPException(status_code=404, detail=f"未找到会话 {session_id}")
     return dict(row)
 
 
@@ -218,7 +218,7 @@ async def cleanup_history_endpoint():
         storage.clear_all_data()
         return {
             "status": "success",
-            "message": "History cleaned up successfully",
+            "message": "历史记录已成功清理",
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -233,7 +233,7 @@ async def delete_session_endpoint(session_id: str):
         storage.delete_session(UUID(session_id))
         return {
             "status": "success",
-            "message": f"Session {session_id} deleted successfully",
+            "message": f"会话 {session_id} 已成功删除",
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -66,9 +66,9 @@ def _resolve_media_path(raw_path: str, allowed_suffixes: set[str]) -> Path:
         if not any(resolved.is_relative_to(root) for root in roots):
             continue
         if resolved.suffix.lower() not in allowed_suffixes:
-            raise HTTPException(status_code=403, detail="File type is not served by the media API.")
+            raise HTTPException(status_code=403, detail="媒体 API 不提供该文件类型的服务。")
         return resolved
-    raise HTTPException(status_code=404, detail="Media file not found")
+    raise HTTPException(status_code=404, detail="未找到媒体文件")
 
 
 @router.get("/admin", response_class=HTMLResponse)
@@ -94,9 +94,9 @@ async def get_image(image_name: str):
         images_root = IMAGES_DIR.resolve()
         image_path = (images_root / image_name).resolve(strict=True)
     except (OSError, ValueError):
-        raise HTTPException(status_code=404, detail="Image not found")
+        raise HTTPException(status_code=404, detail="未找到图片")
     if not image_path.is_file() or not image_path.is_relative_to(images_root):
-        raise HTTPException(status_code=404, detail="Image not found")
+        raise HTTPException(status_code=404, detail="未找到图片")
 
     return FileResponse(image_path, media_type="image/jpeg")
 

@@ -14,6 +14,11 @@
 
 """Toolchain and Video Recording Auxiliary Probe."""
 
+from artemis.core.diagnostics.i18n import (
+    DESCRIPTION_TOOLCHAIN_MISSING,
+    DESCRIPTION_TOOLCHAIN_READY,
+    TOOLCHAIN_MISSING_KEY,
+)
 from artemis.core.diagnostics.probes.base import BaseProbe
 from artemis.core.diagnostics.schema import (
     ProbeAction,
@@ -73,6 +78,8 @@ class ToolchainProbe(BaseProbe):
                 status=ProbeStatus.PASS,
                 is_blocker=self.is_blocker,
                 summary="Ready (FFmpeg + scrcpy)",
+                description_key=DESCRIPTION_TOOLCHAIN_READY,
+                description_params={"ffmpeg": ffmpeg_path, "scrcpy": scrcpy_path},
                 description=f"FFmpeg ({ffmpeg_path}) and scrcpy ({scrcpy_path}) are available. Live stream and high-speed video replays are active.",
                 metadata=metadata,
                 actions=[
@@ -133,6 +140,10 @@ class ToolchainProbe(BaseProbe):
             status=ProbeStatus.FAIL,
             is_blocker=self.is_blocker,
             summary=f"Missing {missing_str}",
+            summary_key=TOOLCHAIN_MISSING_KEY,
+            summary_params={"missing": missing_str},
+            description_key=DESCRIPTION_TOOLCHAIN_MISSING,
+            description_params={"missing": missing_str},
             description=f"Video toolchain is required for screen streaming and test replay recording. Missing: {missing_str}.",
             metadata=metadata,
             actions=actions,

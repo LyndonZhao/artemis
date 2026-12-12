@@ -36,11 +36,11 @@ def test_extract_error_message():
 async def test_validate_empty_and_placeholder():
     is_valid, msg = await validate_api_key("google", "")
     assert not is_valid
-    assert "empty" in msg.lower()
+    assert "不能为空" in msg
 
     is_valid, msg = await validate_api_key("google", "API_KEY")
     assert not is_valid
-    assert "placeholder" in msg.lower()
+    assert "占位符" in msg
 
 
 @pytest.mark.asyncio
@@ -52,7 +52,7 @@ async def test_validate_gemini_success():
 
         is_valid, msg = await validate_api_key("google", "valid_key_12345")
         assert is_valid
-        assert "verified successfully" in msg
+        assert "校验通过" in msg
 
 
 @pytest.mark.asyncio
@@ -77,4 +77,4 @@ async def test_validate_ocr_success():
 
         is_valid, msg = await validate_api_key("ocr", "valid_ocr_key_12345")
         assert is_valid
-        assert "verified successfully" in msg
+        assert "校验通过" in msg

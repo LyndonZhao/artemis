@@ -22,6 +22,10 @@ from typing import Any
 
 from artemis.core.diagnostics.adb_server_connection import adb_server_connection
 from artemis.core.diagnostics.probes.adb_probe import AdbDeviceProbe
+from artemis.core.diagnostics.i18n import (
+    DESCRIPTION_PROBE_CRASHED,
+    DESCRIPTION_PROBE_TIMED_OUT,
+)
 from artemis.core.diagnostics.probes.base import BaseProbe
 from artemis.core.diagnostics.probes.credentials_probe import (
     LLMCredentialsProbe,
@@ -252,6 +256,11 @@ class ReadinessEngine:
                 status=ProbeStatus.FAIL,
                 is_blocker=probe.is_blocker,
                 summary="Probe timed out",
+                description_key=DESCRIPTION_PROBE_TIMED_OUT,
+                description_params={
+                    "probeId": probe.probe_id,
+                    "timeout": f"{ReadinessEngine.PROBE_TIMEOUT_SECONDS:.0f}",
+                },
                 description=(
                     f"The '{probe.probe_id}' check did not finish within"
                     f" {ReadinessEngine.PROBE_TIMEOUT_SECONDS:.0f}s. A hung ADB server is the"
@@ -280,6 +289,11 @@ class ReadinessEngine:
             status=ProbeStatus.FAIL,
             is_blocker=probe.is_blocker,
             summary="Probe crashed",
+            description_key=DESCRIPTION_PROBE_CRASHED,
+            description_params={
+                "probeId": probe.probe_id,
+                "error": f"{type(exc).__name__}: {exc}",
+            },
             description=(
                 f"The '{probe.probe_id}' check raised {type(exc).__name__}: {exc}. "
                 "This is a diagnostics bug or a host permission problem, not a device fault."

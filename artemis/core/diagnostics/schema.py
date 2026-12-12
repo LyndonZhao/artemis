@@ -16,7 +16,9 @@
 
 from enum import Enum
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+from artemis.core.diagnostics.i18n import SUMMARY_KEYS
 
 
 class ProbeStatus(str, Enum):
@@ -89,13 +91,45 @@ class ProbeResult(BaseModel):
     summary: str = Field(
         description="Short badge summary text (e.g. 'Connected', 'No Device', 'Active & Ready')"
     )
+    summary_key: str | None = Field(
+        default=None,
+        description=(
+            "Translation key for `summary` (e.g. 'diagnostics.probe.connected'). Frontends "
+            "translate this instead of displaying the English text."
+        ),
+    )
+    summary_params: dict[str, Any] = Field(
+        default_factory=dict, description="Interpolation parameters for `summary_key`."
+    )
     description: str = Field(description="Detailed explanation of the status")
+    description_key: str | None = Field(
+        default=None,
+        description="Translation key for `description`, when the text can be localized.",
+    )
+    description_params: dict[str, Any] = Field(
+        default_factory=dict, description="Interpolation parameters for `description_key`."
+    )
     metadata: dict[str, Any] = Field(
         default_factory=dict, description="Arbitrary extra metadata (e.g. device list)"
     )
     actions: list[ProbeAction] = Field(
         default_factory=list, description="List of actionable remediation steps"
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _resolve_summary_key(cls, data: Any) -> Any:
+        """Attach the console translation key of a static badge summary.
+
+        Probes that interpolate a value into their summary cannot be recognised
+        from the text alone, so they pass `summary_key` explicitly and this
+        lookup leaves their key alone.
+        """
+        if isinstance(data, dict) and not data.get("summary_key"):
+            key = SUMMARY_KEYS.get(data.get("summary", ""))
+            if key:
+                return {**data, "summary_key": key}
+        return data
 
 
 class SystemReadinessReport(BaseModel):

@@ -16,6 +16,14 @@
 
 from typing import Any
 from artemis.config import settings
+from artemis.core.diagnostics.i18n import (
+    CREDENTIAL_ACTIVE_KEY,
+    DESCRIPTION_GEMINI_CREDENTIAL_ACTIVE,
+    DESCRIPTION_LLM_CREDENTIAL_ACTIVE,
+    DESCRIPTION_NO_LLM_CREDENTIAL,
+    DESCRIPTION_OCR_CREDENTIAL_ACTIVE,
+    DESCRIPTION_OCR_NOT_SET,
+)
 from artemis.core.diagnostics.probes.base import BaseProbe
 from artemis.core.diagnostics.schema import (
     ProbeAction,
@@ -172,6 +180,10 @@ class LLMCredentialsProbe(BaseProbe):
                 status=ProbeStatus.PASS,
                 is_blocker=self.is_blocker,
                 summary="Active (Gemini)",
+                summary_key=CREDENTIAL_ACTIVE_KEY,
+                summary_params={"provider": "Gemini"},
+                description_key=DESCRIPTION_GEMINI_CREDENTIAL_ACTIVE,
+                description_params={"masked": masked},
                 description=f"Gemini multimodal API credential is active ({masked}) and ready for vision and reasoning.",
                 metadata=metadata,
                 actions=[
@@ -193,6 +205,10 @@ class LLMCredentialsProbe(BaseProbe):
                 status=ProbeStatus.PASS,
                 is_blocker=self.is_blocker,
                 summary=f"Active ({first_p['label']})",
+                summary_key=CREDENTIAL_ACTIVE_KEY,
+                summary_params={"provider": first_p["label"]},
+                description_key=DESCRIPTION_LLM_CREDENTIAL_ACTIVE,
+                description_params={"provider": first_p["label"], "masked": first_p["masked"]},
                 description=f"{first_p['label']} multimodal API credential is active ({first_p['masked']}).",
                 metadata=metadata,
                 actions=[
@@ -212,6 +228,7 @@ class LLMCredentialsProbe(BaseProbe):
             status=ProbeStatus.FAIL,
             is_blocker=self.is_blocker,
             summary="Key Missing",
+            description_key=DESCRIPTION_NO_LLM_CREDENTIAL,
             description="No Multimodal LLM credential (e.g. GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY) found in environment or .env file.",
             metadata=metadata,
             actions=[
@@ -266,6 +283,8 @@ class VisionOCRProbe(BaseProbe):
                 status=ProbeStatus.PASS,
                 is_blocker=False,
                 summary="Active & Configured",
+                description_key=DESCRIPTION_OCR_CREDENTIAL_ACTIVE,
+                description_params={"masked": masked},
                 description=f"Google Cloud Vision OCR ({masked}) is active for image text recognition.",
                 metadata={"configured": True, "masked_key": masked, "key": val, "raw_key": val},
                 actions=[
@@ -284,6 +303,7 @@ class VisionOCRProbe(BaseProbe):
             status=ProbeStatus.PASS,
             is_blocker=False,
             summary="Not Configured (Optional)",
+            description_key=DESCRIPTION_OCR_NOT_SET,
             description="OCR_API_KEY is not set. Perception uses the UI XML hierarchy without OCR.",
             metadata={"configured": False},
             actions=[
