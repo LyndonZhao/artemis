@@ -26,6 +26,7 @@ import {
   EmulatorLaunchState,
   EmulatorLaunchStage
 } from '../core/models/system.model';
+import { t } from '../i18n/translate';
 
 @Injectable({
   providedIn: 'root'
@@ -324,12 +325,12 @@ export class SystemService {
       status: 'starting',
       pid: null,
       serial: null,
-      stage_message: 'Spawning emulator process...',
+      stage_message: t('home.spawningEmulatorProcess'),
       progress_percent: 15,
       started_at: Date.now() / 1000,
       elapsed_seconds: 0,
       error: null,
-      logs: [`Initiating launch for AVD: ${avdName}...`],
+      logs: [t('home.initiatingLaunchForAvd', { avd: avdName })],
       can_retry: true,
     });
 
@@ -346,13 +347,13 @@ export class SystemService {
         error: (err) => {
           console.error('Failed to launch emulator:', err);
           this.launchingAvd.set(null);
-          const errorMsg = err?.error?.detail || err?.message || 'Failed to start emulator process.';
+          const errorMsg = err?.error?.detail || err?.message || t('home.emulatorStartFailed');
           this.emulatorLaunchState.set({
             avd_name: avdName,
             status: 'failed',
             pid: null,
             serial: null,
-            stage_message: 'Failed to initiate launch.',
+            stage_message: t('home.emulatorLaunchInitFailed'),
             progress_percent: 0,
             started_at: null,
             elapsed_seconds: 0,

@@ -1,0 +1,17 @@
+{
+  "closeErrorMessage": "Close error message",
+  "startNewTaskPlaceholder": "Start a new task...",
+  "proPlaceholder": "Pro: plans first, checks results and recovers from blocked steps. For long or complex tasks",
+  "flashPlaceholder": "Flash: fast single-look loop for everyday app tasks",
+  "clearInputText": "Clear input text",
+  "startingTask": "Starting task...",
+  "startTaskEnter": "Start task (Enter)",
+  "startTask": "Start task",
+  "selectAgentArchitecture": "Select Agent Architecture",
+  "flashTooltip": "Flash: fast single-look loop for everyday app tasks (3–5s/step)",
+  "proTooltip": "Pro: plans first, checks results and recovers from blocked steps. For long or complex tasks (15–40s/step)",
+  "stopTaskWithGoal": "Stop current task: \"{{goal}}\"",
+  "stopTaskWithId": "Stop current task ({{id}})",
+  "stopCurrentTask": "Stop current running task",
+  "runnerBusy": "The runner is busy. Please wait for current task to finish."
+}

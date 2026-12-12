@@ -15,6 +15,7 @@
  */
 
 import { StepBlock, PhaseBlock, StepEvent, StreamSegment, StreamResetNotice, DEFAULT_STREAM_RESET_MESSAGE, PersistedCheckerStream } from '../core/models/stream.model';
+import { t } from '../i18n/translate';
 import { isAndroidAction, isReportStatusAction, getReportStatusExplanation, getReportStatusValue, getActionObject } from './action-formatter.util';
 import { getUniqueGenericTools, isInternalPlumbingTool } from './tool-formatter.util';
 
@@ -732,16 +733,16 @@ export function extractBlockTokens(block: StepBlock): { total: number; prompt: n
  * Format token count with clean units (e.g. "842 tokens", "76.4k tokens", "1.2M tokens")
  */
 export function formatTokenCount(tokens?: number): string {
-  if (!tokens || tokens <= 0) return '0 tokens';
+  if (!tokens || tokens <= 0) return t('stream.tokensCount', { count: 0 });
   if (tokens < 1000) {
-    return `${tokens} tokens`;
+    return t('stream.tokensCount', { count: tokens });
   }
   if (tokens < 1_000_000) {
     const inK = (tokens / 1000).toFixed(1).replace(/\.0$/, '');
-    return `${inK}k tokens`;
+    return t('stream.tokensCountK', { count: inK });
   }
   const inM = (tokens / 1_000_000).toFixed(2).replace(/\.?0+$/, '');
-  return `${inM}M tokens`;
+  return t('stream.tokensCountM', { count: inM });
 }
 
 /**
@@ -940,20 +941,20 @@ export function getSortedStepEvents(
  * Compile human-readable session summary from logs
  */
 export function compileSessionSummary(logs: any[]): string {
-  if (!logs || logs.length === 0) return 'No logs available.';
+  if (!logs || logs.length === 0) return t('stream.noLogsAvailable');
 
   // Check for goal completed / checker response / cancellation / report_task_status
   for (let i = logs.length - 1; i >= 0; i--) {
     const log = logs[i];
     if (log.type === 'session_ended') {
       if (log.data?.status === 'cancelled' || log.data?.was_stopped_manually) {
-        return 'Task stopped manually.';
+        return t('stream.taskStoppedManually');
       }
     }
     if (log.type === 'llm_stream' && log.data?.text) {
       const text = log.data.text;
       if (text.includes('```json') && text.includes('"success"')) {
-        return 'Execution completed and verified by checker.';
+        return t('stream.executionCompletedVerified');
       }
     }
     if (log.type === 'step_recorded' || log.type === 'step_updated') {
@@ -963,12 +964,12 @@ export function compileSessionSummary(logs: any[]): string {
         if (exp) return exp;
       }
       if (log.data?.status === 'completed') {
-        return log.data.message || 'Task completed successfully.';
+        return log.data.message || t('stream.taskCompletedSuccessfully');
       }
     }
   }
 
-  return 'Execution session in progress or ended.';
+  return t('stream.sessionInProgressOrEnded');
 }
 
 /**

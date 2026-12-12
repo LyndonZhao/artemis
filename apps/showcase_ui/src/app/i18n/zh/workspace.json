@@ -1,0 +1,17 @@
+{
+  "closeErrorMessage": "关闭错误提示",
+  "startNewTaskPlaceholder": "开始新任务...",
+  "proPlaceholder": "Pro：先制定计划、校验结果，并能从受阻步骤中恢复。适合长任务或复杂任务",
+  "flashPlaceholder": "Flash：面向日常应用任务的快速单次观察循环",
+  "clearInputText": "清空输入内容",
+  "startingTask": "正在启动任务...",
+  "startTaskEnter": "启动任务（回车）",
+  "startTask": "启动任务",
+  "selectAgentArchitecture": "选择智能体架构",
+  "flashTooltip": "Flash：面向日常应用任务的快速单次观察循环（3–5 秒/步）",
+  "proTooltip": "Pro：先制定计划、校验结果，并能从受阻步骤中恢复。适合长任务或复杂任务（15–40 秒/步）",
+  "stopTaskWithGoal": "停止当前任务：“{{goal}}”",
+  "stopTaskWithId": "停止当前任务（{{id}}）",
+  "stopCurrentTask": "停止当前正在运行的任务",
+  "runnerBusy": "执行器正忙，请等待当前任务结束。"
+}

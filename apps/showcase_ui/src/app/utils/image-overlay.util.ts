@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { t } from '../i18n/translate';
+
 /**
  * Unwrap Flash (`payload.args`) and Pro (`payload.action`) traces.
  * Preserve trace metadata and leave plain action objects unchanged.
@@ -288,20 +290,20 @@ export function drawActionCoordinatesOnOverlay(
 
       if (dirStr) {
         let sx = 500, sy = 750, ex = 500, ey = 250;
-        let label = 'SWIPE';
+        let label = t('image.swipe');
 
         if (dirStr.includes('up') || dirStr.includes('top') || actionName.includes('up')) {
           sx = 500; sy = 750; ex = 500; ey = 250;
-          label = 'SWIPE UP';
+          label = t('image.swipeUp');
         } else if (dirStr.includes('down') || dirStr.includes('bottom') || actionName.includes('down')) {
           sx = 500; sy = 250; ex = 500; ey = 750;
-          label = 'SWIPE DOWN';
+          label = t('image.swipeDown');
         } else if (dirStr.includes('left') || actionName.includes('left')) {
           sx = 800; sy = 500; ex = 200; ey = 500;
-          label = 'SWIPE LEFT';
+          label = t('image.swipeLeft');
         } else if (dirStr.includes('right') || actionName.includes('right')) {
           sx = 200; sy = 500; ex = 800; ey = 500;
-          label = 'SWIPE RIGHT';
+          label = t('image.swipeRight');
         }
 
         createLineMarker(sx, sy, ex, ey, naturalWidth, naturalHeight, overlay, true, label);
@@ -387,7 +389,7 @@ export function createPointMarker(
 
   const label = document.createElement('div');
   if (sequenceIndex !== undefined) {
-    label.innerText = totalSequence && totalSequence > 1 ? `#${sequenceIndex} TAP` : actionType.toUpperCase();
+    label.innerText = totalSequence && totalSequence > 1 ? `#${sequenceIndex} ${t('image.tap')}` : actionType.toUpperCase();
   } else {
     label.innerText = actionType.toUpperCase();
   }

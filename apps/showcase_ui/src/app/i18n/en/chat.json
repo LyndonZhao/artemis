@@ -1,0 +1,21 @@
+{
+  "taskQueue": "Task Queue",
+  "notesAndPlans": "Notes & Plans",
+  "clearAllTasksAndHistory": "Clear all tasks and history",
+  "activeQueue": "Active Queue ({{count}})",
+  "noActiveTasks": "No active or queued tasks.",
+  "deviceTitle": "Device: {{device}}",
+  "stopThisTask": "Stop this task",
+  "deleteThisTask": "Delete this task",
+  "unnamedTask": "Unnamed Task",
+  "taskId": "ID: {{id}}",
+  "pastRunsAndHistory": "Past Runs & History ({{count}})",
+  "noPastTasks": "No past tasks.",
+  "noNotesAndPlans": "No Notes & Plans",
+  "noNotesRecorded": "No notes or structured plans were recorded for this session.",
+  "runnerBusy": "The runner is busy. Please wait for the current task to finish.",
+  "confirmClearAll": "Are you sure you want to clear all tasks and history? This cannot be undone.",
+  "failedToClearHistory": "Failed to clear history.",
+  "confirmDeleteTask": "Are you sure you want to delete this task? This cannot be undone.",
+  "failedToDeleteTask": "Failed to delete task."
+}

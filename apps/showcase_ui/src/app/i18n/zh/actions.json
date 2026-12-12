@@ -1,0 +1,23 @@
+{
+  "action": "操作",
+  "tappingElement": "点击元素",
+  "enteringText": "输入文本",
+  "clearingText": "清除文本",
+  "swipingScreen": "滑动屏幕",
+  "draggingScreen": "拖动屏幕",
+  "pressingHardwareKey": "按下硬件按键",
+  "launchingApplication": "启动应用",
+  "stoppingApplication": "停止应用",
+  "managingApplication": "管理应用",
+  "waitingForDelay": "等待延迟",
+  "longPressingElement": "长按元素",
+  "clickingSequence": "连续点击",
+  "input": "输入",
+  "inputText": "输入文本",
+  "duration": "时长",
+  "direction": "方向",
+  "key": "按键",
+  "delay": "延迟",
+  "actionFailed": "操作失败",
+  "step": "步骤 {{count}}"
+}

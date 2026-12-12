@@ -1,0 +1,23 @@
+{
+  "action": "Action",
+  "tappingElement": "Tapping Element",
+  "enteringText": "Entering Text",
+  "clearingText": "Clearing Text",
+  "swipingScreen": "Swiping Screen",
+  "draggingScreen": "Dragging Screen",
+  "pressingHardwareKey": "Pressing Hardware Key",
+  "launchingApplication": "Launching Application",
+  "stoppingApplication": "Stopping Application",
+  "managingApplication": "Managing Application",
+  "waitingForDelay": "Waiting for Delay",
+  "longPressingElement": "Long Pressing Element",
+  "clickingSequence": "Clicking Sequence",
+  "input": "Input",
+  "inputText": "Input Text",
+  "duration": "Duration",
+  "direction": "Direction",
+  "key": "Key",
+  "delay": "Delay",
+  "actionFailed": "Action Failed",
+  "step": "Step {{count}}"
+}

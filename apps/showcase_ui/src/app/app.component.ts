@@ -16,11 +16,12 @@
 
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LanguageSwitcherComponent } from './components/language-switcher/language-switcher.component';
 import { NavSwitcherComponent } from './components/nav-switcher/nav-switcher.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavSwitcherComponent],
+  imports: [RouterOutlet, NavSwitcherComponent, LanguageSwitcherComponent],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss'

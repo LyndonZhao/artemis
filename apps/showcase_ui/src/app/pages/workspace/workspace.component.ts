@@ -17,10 +17,12 @@
 import { Component, ChangeDetectionStrategy, NgZone, DestroyRef, inject, computed, signal, ViewChild, ElementRef, OnInit } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { AgentStreamComponent } from '../../components/agent-stream/agent-stream.component';
 import { ChatInterfaceComponent } from '../../components/chat-interface/chat-interface.component';
 import { FloatingVideoPlayerComponent } from '../../components/floating-video-player/floating-video-player.component';
 import { AgentService } from '../../services/agent.service';
+import { t } from '../../i18n/translate';
 
 @Component({
   selector: 'app-workspace',
@@ -29,7 +31,8 @@ import { AgentService } from '../../services/agent.service';
     FormsModule,
     AgentStreamComponent,
     ChatInterfaceComponent,
-    FloatingVideoPlayerComponent
+    FloatingVideoPlayerComponent,
+    TranslocoPipe
 ],
   templateUrl: './workspace.component.html',
   styleUrl: './workspace.component.scss',
@@ -112,13 +115,13 @@ export class WorkspaceComponent implements OnInit {
       const truncated = session.initial_goal.length > 45
         ? session.initial_goal.substring(0, 42) + '...'
         : session.initial_goal;
-      return `Stop current task: "${truncated}"`;
+      return t('workspace.stopTaskWithGoal', { goal: truncated });
     }
     const curId = this.agentService.currentSessionId();
     if (curId) {
-      return `Stop current task (${curId})`;
+      return t('workspace.stopTaskWithId', { id: curId });
     }
-    return 'Stop current running task';
+    return t('workspace.stopCurrentTask');
   });
 
   /**
@@ -244,7 +247,7 @@ export class WorkspaceComponent implements OnInit {
       error: (err) => {
         console.error('Failed to submit task:', err);
         this.isSubmitting.set(false);
-        this.errorMessage.set(err.error?.detail || 'The runner is busy. Please wait for current task to finish.');
+        this.errorMessage.set(err.error?.detail || t('workspace.runnerBusy'));
         setTimeout(() => {
           this.errorMessage.set(null);
         }, 5000);

@@ -15,6 +15,7 @@
  */
 
 import { ActionParam, StepReplayFrame } from '../core/models/stream.model';
+import { t } from '../i18n/translate';
 import { extractNumbersFromCoordinateValue, isPureDirectionString, parseSequenceCoordinates, unwrapTraceAction } from './image-overlay.util';
 import { cleanErrorMessage, joinTargetDescriptions } from './tool-formatter.util';
 
@@ -165,60 +166,60 @@ export function getActionIcon(action: any): string {
  */
 export function getActionTitle(action: any): string {
   const act = getActionObject(action);
-  if (!act) return 'Action';
+  if (!act) return t('actions.action');
   const name = (act.name || act.action || '').toLowerCase();
   switch (name) {
     case 'tap':
     case 'click':
     case 'tap_element':
     case 'click_element':
-      return 'Tapping Element';
+      return t('actions.tappingElement');
     case 'input':
     case 'input_text':
     case 'focus_and_input_text':
-      return 'Entering Text';
+      return t('actions.enteringText');
     case 'focus_and_clear_text':
     case 'clear_text':
-      return 'Clearing Text';
+      return t('actions.clearingText');
     case 'swipe':
     case 'scroll': {
       const actObj = getActionObject(action);
       const args = actObj?.args && typeof actObj.args === 'object' ? actObj.args : {};
       const dir = actObj?.direction || actObj?.gesture || args.direction || args.gesture || (typeof args.action === 'string' ? args.action : '') || (typeof actObj?.action === 'string' && actObj.action !== name ? actObj.action : '');
       if (dir && isPureDirectionString(dir)) {
-        return `Swiping Screen (${String(dir).toUpperCase()})`;
+        return `${t('actions.swipingScreen')} (${String(dir).toUpperCase()})`;
       }
-      return 'Swiping Screen';
+      return t('actions.swipingScreen');
     }
     case 'drag':
     case 'drag_and_drop':
-      return 'Dragging Screen';
+      return t('actions.draggingScreen');
     case 'press_key':
     case 'press_home':
     case 'press_back':
-      return 'Pressing Hardware Key';
+      return t('actions.pressingHardwareKey');
     case 'launch_app':
     case 'open_app':
-      return 'Launching Application';
+      return t('actions.launchingApplication');
     case 'stop_app':
     case 'close_app':
-      return 'Stopping Application';
+      return t('actions.stoppingApplication');
     case 'manage_app': {
       const actObj = getActionObject(action);
       const actStr = (actObj?.action || actObj?.args?.action || '').toLowerCase();
-      if (actStr === 'launch') return 'Launching Application';
-      if (actStr === 'stop' || actStr === 'close') return 'Stopping Application';
-      return 'Managing Application';
+      if (actStr === 'launch') return t('actions.launchingApplication');
+      if (actStr === 'stop' || actStr === 'close') return t('actions.stoppingApplication');
+      return t('actions.managingApplication');
     }
     case 'wait_for_delay':
     case 'delay':
     case 'wait':
-      return 'Waiting for Delay';
+      return t('actions.waitingForDelay');
     case 'long_press':
     case 'long_press_on':
-      return 'Long Pressing Element';
+      return t('actions.longPressingElement');
     case 'click_sequence':
-      return 'Clicking Sequence';
+      return t('actions.clickingSequence');
     default:
       return name.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
   }
@@ -264,27 +265,27 @@ export function getActionTargetText(action: any): string {
  */
 export function getActionInputLabel(action: any): string {
   const act = getActionObject(action);
-  if (!act) return 'Input';
+  if (!act) return t('actions.input');
   const name = (act.name || act.action || '').toLowerCase();
   if (name.includes('delay') || name.includes('wait')) {
-    return 'Duration';
+    return t('actions.duration');
   }
   if (name === 'swipe' || name === 'scroll' || name === 'drag' || name === 'drag_and_drop') {
     const actObj = getActionObject(action);
     const args = actObj?.args && typeof actObj.args === 'object' ? actObj.args : {};
     const dir = actObj?.direction || actObj?.gesture || args.direction || args.gesture || (typeof args.action === 'string' ? args.action : '') || (typeof actObj?.action === 'string' && actObj.action !== name ? actObj.action : '');
     if (dir && isPureDirectionString(dir)) {
-      return 'Direction';
+      return t('actions.direction');
     }
-    return 'Input';
+    return t('actions.input');
   }
   if (name === 'press_key' || name.includes('key')) {
-    return 'Key';
+    return t('actions.key');
   }
   if (name === 'input_text' || name.includes('input')) {
-    return 'Input Text';
+    return t('actions.inputText');
   }
-  return 'Input';
+  return t('actions.input');
 }
 
 /**
@@ -450,7 +451,7 @@ export function getActionErrorMessage(action: any, stepData?: any): string {
       }
     }
   }
-  return 'Action Failed';
+  return t('actions.actionFailed');
 }
 
 /**
@@ -531,7 +532,7 @@ export function extractActionExtraParams(action: any, cache?: WeakMap<any, Actio
   // Explicitly check duration if available and not already formatted
   const dur = mergedObj.duration || mergedObj.duration_ms;
   if (dur !== undefined && dur !== null && dur !== '') {
-    result.push({ key: 'Duration', value: typeof dur === 'number' ? `${dur}ms` : String(dur) });
+    result.push({ key: t('actions.duration'), value: typeof dur === 'number' ? `${dur}ms` : String(dur) });
   }
 
   for (const [k, v] of Object.entries(mergedObj)) {
@@ -547,7 +548,7 @@ export function extractActionExtraParams(action: any, cache?: WeakMap<any, Actio
     }
 
     let prettyKey = k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    if (lowerK === 'time_in_ms' || lowerK === 'delay_ms') prettyKey = 'Delay';
+    if (lowerK === 'time_in_ms' || lowerK === 'delay_ms') prettyKey = t('actions.delay');
 
     result.push({ key: prettyKey, value: valStr });
   }
@@ -981,7 +982,7 @@ export function extractStepReplayFrames(logsOrSteps: any[]): StepReplayFrame[] {
   for (let i = 0; i < visualCandidates.length; i++) {
     const { stepData, act, preUrl, postUrl, primaryImg } = visualCandidates[i];
     const stepNum = i + 1; // 1-indexed sequential frame number (1, 2, 3...)
-    const title = act ? (getActionTitle(act) || 'Action') : `Step ${stepNum}`;
+    const title = act ? (getActionTitle(act) || t('actions.action')) : t('actions.step', { count: stepNum });
     const coords = act ? getActionCoords(act) : '';
     const targetText = act ? getActionTargetText(act) : '';
     const actionDesc = coords ? `${title} (${coords})` : (targetText ? `${title} (${targetText})` : title);
@@ -995,7 +996,7 @@ export function extractStepReplayFrames(logsOrSteps: any[]): StepReplayFrame[] {
       stepNumber: stepNum,
       rawStepNumber: rawStepNum,
       stepId: String(stepData.step_id || `step-${stepNum}`),
-      title: `Step ${stepNum}: ${title}`,
+      title: `${t('actions.step', { count: stepNum })}: ${title}`,
       actionText: actionDesc,
       action: act,
       actionType: act?.action || act?.name || 'action',

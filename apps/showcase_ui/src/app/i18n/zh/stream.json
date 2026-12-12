@@ -1,0 +1,10 @@
+{
+  "tokensCount": "{{count}} 个 token",
+  "tokensCountK": "{{count}}k 个 token",
+  "tokensCountM": "{{count}}M 个 token",
+  "noLogsAvailable": "暂无日志。",
+  "taskStoppedManually": "任务已手动停止。",
+  "executionCompletedVerified": "执行已完成并通过检查器验证。",
+  "taskCompletedSuccessfully": "任务已成功完成。",
+  "sessionInProgressOrEnded": "执行会话正在进行或已结束。"
+}
