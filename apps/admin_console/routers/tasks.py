@@ -77,7 +77,7 @@ async def run_task(request: RunRequest):
     if not incoming_goals:
         raise HTTPException(
             status_code=400,
-            detail="Either 'goal' or 'goals' list must be provided.",
+            detail="必须提供 'goal' 或 'goals' 列表之一。",
         )
 
     # Idempotent SDK retries must never re-run device readiness checks. A task
@@ -420,7 +420,7 @@ async def stream_events(session_id: str = "active", client: str | None = None):
                 pass
 
         state.add_subscriber(callback)
-        yield f'event: info\ndata: {{"message": "Subscribed to session {session_id}"}}\n\n'
+        yield f'event: info\ndata: {{"message": "已订阅会话 {session_id}"}}\n\n'
 
         if session_id in ("all", "active"):
             active_sid = state.active_session_id

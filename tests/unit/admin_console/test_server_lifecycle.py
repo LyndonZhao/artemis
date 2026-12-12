@@ -45,7 +45,7 @@ async def test_cancelled_event_stream_reaps_queue_waiter():
     response = await stream_events("test-session")
     iterator = response.body_iterator
     first_event = await anext(iterator)
-    assert "Subscribed to session test-session" in first_event
+    assert "已订阅会话 test-session" in first_event
 
     next_event = asyncio.create_task(anext(iterator))
     await asyncio.sleep(0)
@@ -77,7 +77,7 @@ async def test_stream_events_active_session_replay():
         response = await stream_events()
         iterator = response.body_iterator
         first_event = await anext(iterator)
-        assert "Subscribed to session active" in first_event
+        assert "已订阅会话 active" in first_event
         second_event = await anext(iterator)
         assert "session_started" in second_event
         assert "replay-sess-123" in second_event

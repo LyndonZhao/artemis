@@ -77,7 +77,7 @@ async def validate_api_key(
     clean_key = api_key.strip()
 
     if not clean_key:
-        return False, "API key cannot be empty."
+        return False, "API 密钥不能为空。"
 
     # Placeholders / default template values should be rejected
     if clean_key in (
@@ -87,7 +87,7 @@ async def validate_api_key(
         "your_openai_api_key_here",
         "your_anthropic_api_key_here",
     ):
-        return False, "Please enter a real API key instead of the placeholder."
+        return False, "请输入真实的 API 密钥，而不是占位符。"
 
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
@@ -98,9 +98,9 @@ async def validate_api_key(
                 url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
                 resp = await client.get(url, headers={"x-goog-api-key": clean_key})
                 if resp.status_code == 200:
-                    return True, "Google Gemini API key verified successfully."
+                    return True, "Google Gemini API 密钥校验通过。"
                 err_msg = _extract_error_message(resp)
-                return False, f"Gemini API verification failed ({resp.status_code}): {err_msg}"
+                return False, f"Gemini API 校验失败（{resp.status_code}）：{err_msg}"
 
             elif clean_provider in ("ocr", "vision", "google_vision"):
                 # Test Google Cloud Vision OCR API
@@ -119,9 +119,9 @@ async def validate_api_key(
                     headers={"Content-Type": "application/json", "x-goog-api-key": clean_key},
                 )
                 if resp.status_code == 200:
-                    return True, "Google Cloud Vision OCR API key verified successfully."
+                    return True, "Google Cloud Vision OCR API 密钥校验通过。"
                 err_msg = _extract_error_message(resp)
-                return False, f"Vision OCR API verification failed ({resp.status_code}): {err_msg}"
+                return False, f"Vision OCR API 校验失败（{resp.status_code}）：{err_msg}"
 
             elif clean_provider == "openai":
                 endpoint = (
@@ -131,9 +131,9 @@ async def validate_api_key(
                 )
                 resp = await client.get(endpoint, headers={"Authorization": f"Bearer {clean_key}"})
                 if resp.status_code == 200:
-                    return True, "OpenAI API key verified successfully."
+                    return True, "OpenAI API 密钥校验通过。"
                 err_msg = _extract_error_message(resp)
-                return False, f"OpenAI API verification failed ({resp.status_code}): {err_msg}"
+                return False, f"OpenAI API 校验失败（{resp.status_code}）：{err_msg}"
 
             elif clean_provider in ("anthropic", "claude"):
                 url = "https://api.anthropic.com/v1/models"
@@ -145,25 +145,25 @@ async def validate_api_key(
                     },
                 )
                 if resp.status_code == 200:
-                    return True, "Anthropic Claude API key verified successfully."
+                    return True, "Anthropic Claude API 密钥校验通过。"
                 err_msg = _extract_error_message(resp)
-                return False, f"Anthropic API verification failed ({resp.status_code}): {err_msg}"
+                return False, f"Anthropic API 校验失败（{resp.status_code}）：{err_msg}"
 
             elif clean_provider == "openrouter":
                 url = "https://openrouter.ai/api/v1/auth/key"
                 resp = await client.get(url, headers={"Authorization": f"Bearer {clean_key}"})
                 if resp.status_code == 200:
-                    return True, "OpenRouter API key verified successfully."
+                    return True, "OpenRouter API 密钥校验通过。"
                 err_msg = _extract_error_message(resp)
-                return False, f"OpenRouter API verification failed ({resp.status_code}): {err_msg}"
+                return False, f"OpenRouter API 校验失败（{resp.status_code}）：{err_msg}"
 
             elif clean_provider in ("xai", "grok"):
                 url = "https://api.x.ai/v1/models"
                 resp = await client.get(url, headers={"Authorization": f"Bearer {clean_key}"})
                 if resp.status_code == 200:
-                    return True, "xAI API key verified successfully."
+                    return True, "xAI API 密钥校验通过。"
                 err_msg = _extract_error_message(resp)
-                return False, f"xAI API verification failed ({resp.status_code}): {err_msg}"
+                return False, f"xAI API 校验失败（{resp.status_code}）：{err_msg}"
 
             elif clean_provider in ("ollama", "vllm", "custom"):
                 if base_url:
@@ -173,19 +173,19 @@ async def validate_api_key(
                     )
                     resp = await client.get(endpoint, headers=headers)
                     if resp.status_code == 200:
-                        return True, f"Custom endpoint ({base_url}) verified successfully."
+                        return True, f"自定义端点（{base_url}）校验通过。"
                     err_msg = _extract_error_message(resp)
                     return (
                         False,
                         f"Custom endpoint verification failed ({resp.status_code}): {err_msg}",
                     )
-                return True, "Custom endpoint configured."
+                return True, "自定义端点已配置。"
 
             else:
                 # Unknown provider - fallback to basic length check
                 if len(clean_key) >= 8:
-                    return True, f"Credentials for {provider} configured."
-                return False, f"Invalid API key format for {provider}."
+                    return True, f"{provider} 的凭据已配置。"
+                return False, f"{provider} 的 API 密钥格式无效。"
 
     except httpx.TimeoutException:
         logger.warning(f"Timeout verifying API key for {provider}")
@@ -195,7 +195,7 @@ async def validate_api_key(
         )
     except httpx.RequestError as exc:
         logger.warning(f"Network error verifying API key for {provider}: {exc}")
-        return False, f"Network error connecting to {provider.capitalize()} API: {exc}"
+        return False, f"连接 {provider.capitalize()} API 时发生网络错误：{exc}"
     except Exception as exc:
         logger.error(f"Unexpected error validating API key for {provider}: {exc}")
-        return False, f"Validation error: {exc}"
+        return False, f"校验出错：{exc}"

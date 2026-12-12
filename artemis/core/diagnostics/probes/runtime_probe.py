@@ -18,6 +18,14 @@ import platform
 import sys
 
 from artemis.config import parse_llm_config
+from artemis.core.diagnostics.i18n import (
+    DESCRIPTION_CONFIG_ERROR,
+    DESCRIPTION_CONFIG_VALID,
+    DESCRIPTION_PYTHON_READY,
+    DESCRIPTION_PYTHON_UNSUPPORTED,
+    PYTHON_READY_KEY,
+    PYTHON_UNSUPPORTED_KEY,
+)
 from artemis.core.diagnostics.probes.base import BaseProbe
 from artemis.core.diagnostics.schema import (
     ProbeAction,
@@ -68,6 +76,10 @@ class PythonRuntimeProbe(BaseProbe):
                 status=ProbeStatus.PASS,
                 is_blocker=self.is_blocker,
                 summary=f"Python {py_ver_str} Ready",
+                summary_key=PYTHON_READY_KEY,
+                summary_params={"version": py_ver_str},
+                description_key=DESCRIPTION_PYTHON_READY,
+                description_params={"version": py_ver_str, "arch": arch, "executable": executable},
                 description=f"Python {py_ver_str} ({arch}, 64-bit) detected at {executable}. Satisfies requirement (>= 3.12).",
                 metadata=metadata,
                 actions=[
@@ -86,6 +98,10 @@ class PythonRuntimeProbe(BaseProbe):
                 status=ProbeStatus.FAIL,
                 is_blocker=self.is_blocker,
                 summary=f"Python {py_ver_str} Unsupported",
+                summary_key=PYTHON_UNSUPPORTED_KEY,
+                summary_params={"version": py_ver_str},
+                description_key=DESCRIPTION_PYTHON_UNSUPPORTED,
+                description_params={"version": py_ver_str},
                 description=f"Python {py_ver_str} detected. Artemis requires Python >= 3.12.",
                 metadata=metadata,
                 actions=[
@@ -134,6 +150,8 @@ class SystemConfigProbe(BaseProbe):
                 status=ProbeStatus.PASS,
                 is_blocker=self.is_blocker,
                 summary="Config Valid",
+                description_key=DESCRIPTION_CONFIG_VALID,
+                description_params={"model": planner_model},
                 description=f"System configuration loaded and validated (Planner model: {planner_model}).",
                 metadata=metadata,
                 actions=[
@@ -157,6 +175,8 @@ class SystemConfigProbe(BaseProbe):
                 status=ProbeStatus.FAIL,
                 is_blocker=self.is_blocker,
                 summary="Config Error",
+                description_key=DESCRIPTION_CONFIG_ERROR,
+                description_params={"error": str(e)},
                 description=f"Failed to parse config/artemis.jsonc: {e}",
                 metadata=metadata,
                 actions=[

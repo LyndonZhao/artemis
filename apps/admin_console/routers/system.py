@@ -49,9 +49,8 @@ def _require_local_admin_request(request: Request) -> None:
             raise HTTPException(
                 status_code=403,
                 detail=(
-                    "ADB server settings are local-only. Set "
-                    "ARTEMIS_ALLOW_REMOTE_ADB_CONFIGURATION=true to manage them from another "
-                    "computer."
+                    "ADB 服务器设置仅限本机访问。如需在其他电脑上管理，"
+                    "请设置 ARTEMIS_ALLOW_REMOTE_ADB_CONFIGURATION=true。"
                 ),
             )
 
@@ -63,7 +62,7 @@ def _require_local_admin_request(request: Request) -> None:
     if origin_host != host.lower():
         raise HTTPException(
             status_code=403,
-            detail="ADB server settings can only be changed from the Artemis console.",
+            detail="ADB 服务器设置只能在 Artemis 控制台中修改。",
         )
 
 
@@ -89,7 +88,7 @@ def _require_local_lifecycle_request(request: Request) -> None:
         and isinstance(supplied, str)
         and secrets.compare_digest(expected, supplied)
     ):
-        raise HTTPException(status_code=403, detail="Invalid server lifecycle token.")
+        raise HTTPException(status_code=403, detail="服务器生命周期令牌无效。")
 
 
 class SelectDeviceRequest(BaseModel):
@@ -109,7 +108,7 @@ async def select_active_device(request: SelectDeviceRequest):
     """Select the active Android device or emulator for subsequent automated tasks."""
     serial = request.serial.strip()
     if not serial:
-        raise HTTPException(status_code=400, detail="Device serial cannot be empty.")
+        raise HTTPException(status_code=400, detail="设备序列号不能为空。")
 
     readiness_engine.set_probe_target_serial(serial)
     # Return updated readiness
@@ -236,7 +235,7 @@ async def launch_emulator(request: LaunchEmulatorRequest):
     """Launch an Android emulator in the background and return initiation status."""
     avd_name = request.avd_name.strip()
     if not avd_name:
-        raise HTTPException(status_code=400, detail="AVD name cannot be empty.")
+        raise HTTPException(status_code=400, detail="AVD 名称不能为空。")
 
     launch_res = await readiness_engine.launch_emulator(avd_name)
     return launch_res
@@ -313,7 +312,7 @@ async def test_credentials(request: ValidateCredentialsRequest):
     key = request.api_key.strip()
 
     if not key:
-        raise HTTPException(status_code=400, detail="API key cannot be empty.")
+        raise HTTPException(status_code=400, detail="API 密钥不能为空。")
 
     is_valid, message = await validate_api_key(
         provider=provider,
@@ -344,7 +343,7 @@ async def update_credentials(request: UpdateCredentialsRequest):
         if not is_valid:
             raise HTTPException(
                 status_code=400,
-                detail=f"API key verification failed: {validation_msg}",
+                detail=f"API 密钥校验失败：{validation_msg}",
             )
 
     try:
@@ -355,19 +354,17 @@ async def update_credentials(request: UpdateCredentialsRequest):
         # Re-run all diagnostic probes to build updated report
         readiness_engine.invalidate_cache()
         updated_report = await readiness_engine.run_all(force_refresh=True)
-        action_desc = (
-            "successfully verified, updated, and applied" if key else "successfully cleared"
-        )
+        action_desc = "已校验通过、更新并生效" if key else "已清除"
         return {
             "status": "success",
-            "message": f"API key for {provider} {action_desc}.",
+            "message": f"{provider} 的 API 密钥{action_desc}。",
             "provider": provider,
             "report": updated_report,
         }
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to update credentials: {exc}")
+        raise HTTPException(status_code=500, detail=f"更新凭据失败：{exc}")
 
 
 @router.get("/model-config-env")
@@ -588,7 +585,7 @@ async def restart_server_endpoint(request: Request):
 
     return {
         "status": "restarting",
-        "message": "Artemis server is restarting. Client reconnection should occur in 2-3 seconds.",
+        "message": "Artemis 服务器正在重启，客户端应在 2-3 秒后重新连接。",
         "previous_pid": current_pid,
         "port": port,
     }
@@ -607,7 +604,7 @@ async def shutdown_server_endpoint(request: Request):
     _require_local_lifecycle_request(request)
     server = getattr(request.app.state, "uvicorn_server", None)
     if server is None:
-        raise HTTPException(status_code=503, detail="Server lifecycle controller is unavailable.")
+        raise HTTPException(status_code=503, detail="服务器生命周期控制器不可用。")
 
     async def _shutdown_after_response() -> None:
         # Let Starlette flush the accepted response before Uvicorn leaves its
@@ -621,6 +618,6 @@ async def shutdown_server_endpoint(request: Request):
 
     return {
         "status": "shutting_down",
-        "message": "Artemis server is shutting down.",
+        "message": "Artemis 服务器正在关闭。",
         "pid": os.getpid(),
     }

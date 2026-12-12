@@ -23,6 +23,24 @@ import subprocess
 import time
 from typing import Any
 
+from artemis.core.diagnostics.i18n import (
+    DESCRIPTION_ADB_KEY_CORRUPTED,
+    DESCRIPTION_ADB_LOCK_PROBE_TIMEOUT,
+    DESCRIPTION_ADB_NOT_FOUND,
+    DESCRIPTION_ADB_READY_NO_DEVICE,
+    DESCRIPTION_ADB_READY_NO_DEVICE_AVDS,
+    DESCRIPTION_ADB_READY_NO_DEVICE_CORRUPTED,
+    DESCRIPTION_ADB_READY_NO_DEVICE_CORRUPTED_AVDS,
+    DESCRIPTION_CONNECTED_BUT_LOCKED,
+    DESCRIPTION_CONNECTED_LOCK_UNVERIFIED,
+    DESCRIPTION_CONNECTED_PERCEPTION,
+    DESCRIPTION_CONNECTED_READY,
+    DESCRIPTION_DEVICE_BOOTING,
+    DESCRIPTION_DEVICE_LOCKED,
+    DESCRIPTION_DEVICE_UNAUTHORIZED,
+    DESCRIPTION_LOCK_STATE_UNKNOWN,
+    DESCRIPTION_NO_AUTHORIZED_DEVICE,
+)
 from artemis.core.diagnostics.probes.base import BaseProbe
 from artemis.core.diagnostics.schema import (
     DeviceInfo,
@@ -368,6 +386,7 @@ class AdbDeviceProbe(BaseProbe):
                 status=ProbeStatus.FAIL,
                 is_blocker=self.is_blocker,
                 summary="ADB Not Found",
+                description_key=DESCRIPTION_ADB_NOT_FOUND,
                 description="Android Debug Bridge (adb) is not installed or not in PATH.",
                 metadata={"installed": False, "submission_probe": True},
             )
@@ -381,6 +400,7 @@ class AdbDeviceProbe(BaseProbe):
                 status=ProbeStatus.WARN,
                 is_blocker=self.is_blocker,
                 summary="Lock State Unknown",
+                description_key=DESCRIPTION_ADB_LOCK_PROBE_TIMEOUT,
                 description=(
                     "ADB did not respond quickly enough to verify the Android lock-screen state."
                 ),
@@ -398,6 +418,7 @@ class AdbDeviceProbe(BaseProbe):
                 status=ProbeStatus.WARN,
                 is_blocker=self.is_blocker,
                 summary=summary,
+                description_key=DESCRIPTION_NO_AUTHORIZED_DEVICE,
                 description="No authorized Android device is currently ready.",
                 metadata={
                     "installed": True,
@@ -452,13 +473,18 @@ class AdbDeviceProbe(BaseProbe):
             else "Lock State Unknown"
         )
         status = ProbeStatus.PASS if is_locked is False else ProbeStatus.WARN
-        description = (
-            f"ADB connected to {serial}. Ready for task submission."
-            if is_locked is False
-            else f"Android device {serial} is locked. Unlock it before running a task."
-            if is_locked is True
-            else f"Android lock-screen state could not be verified for {serial}."
-        )
+        if is_locked is False:
+            description = f"ADB connected to {serial}. Ready for task submission."
+            description_key = DESCRIPTION_CONNECTED_READY
+            description_params = {"serial": serial}
+        elif is_locked is True:
+            description = f"Android device {serial} is locked. Unlock it before running a task."
+            description_key = DESCRIPTION_DEVICE_LOCKED
+            description_params = {"serial": serial}
+        else:
+            description = f"Android lock-screen state could not be verified for {serial}."
+            description_key = DESCRIPTION_LOCK_STATE_UNKNOWN
+            description_params = {"serial": serial}
         return ProbeResult(
             id=self.probe_id,
             category=self.category,
@@ -466,6 +492,8 @@ class AdbDeviceProbe(BaseProbe):
             status=status,
             is_blocker=self.is_blocker,
             summary=summary,
+            description_key=description_key,
+            description_params=description_params,
             description=description,
             metadata={
                 "installed": True,
@@ -647,6 +675,7 @@ class AdbDeviceProbe(BaseProbe):
                 status=ProbeStatus.FAIL,
                 is_blocker=self.is_blocker,
                 summary="ADB Not Found",
+                description_key=DESCRIPTION_ADB_NOT_FOUND,
                 description="Android Debug Bridge (adb) is not installed or not in PATH.",
                 metadata={"installed": False},
                 actions=actions,
@@ -717,10 +746,22 @@ class AdbDeviceProbe(BaseProbe):
             )
 
             desc = "ADB is ready, but no active Android device or emulator was detected."
+            desc_params: dict[str, Any] = {}
             if key_status.is_corrupted:
                 desc += f" Warning: Corrupted ADB RSA key detected ({key_status.error_reason})."
+                desc_params["reason"] = key_status.error_reason
             if installed_avds:
                 desc += f" Found {len(installed_avds)} installed emulator(s): {', '.join(installed_avds)}."
+                desc_params["count"] = len(installed_avds)
+                desc_params["names"] = ", ".join(installed_avds)
+            if key_status.is_corrupted and installed_avds:
+                desc_key = DESCRIPTION_ADB_READY_NO_DEVICE_CORRUPTED_AVDS
+            elif key_status.is_corrupted:
+                desc_key = DESCRIPTION_ADB_READY_NO_DEVICE_CORRUPTED
+            elif installed_avds:
+                desc_key = DESCRIPTION_ADB_READY_NO_DEVICE_AVDS
+            else:
+                desc_key = DESCRIPTION_ADB_READY_NO_DEVICE
 
             return ProbeResult(
                 id=self.probe_id,
@@ -729,6 +770,8 @@ class AdbDeviceProbe(BaseProbe):
                 status=ProbeStatus.WARN,
                 is_blocker=self.is_blocker,
                 summary="No Device Found",
+                description_key=desc_key,
+                description_params=desc_params,
                 description=desc,
                 metadata=metadata,
                 actions=actions,
@@ -749,6 +792,11 @@ class AdbDeviceProbe(BaseProbe):
                         status=ProbeStatus.WARN,
                         is_blocker=self.is_blocker,
                         summary="ADB Key Corrupted",
+                        description_key=DESCRIPTION_ADB_KEY_CORRUPTED,
+                        description_params={
+                            "serial": unauth_serial,
+                            "reason": key_status.error_reason,
+                        },
                         description=(
                             f"Device detected ({unauth_serial}), but ADB authentication keys are corrupted "
                             f"({key_status.error_reason}). This prevents the device from displaying the USB Debugging prompt."
@@ -775,6 +823,8 @@ class AdbDeviceProbe(BaseProbe):
                     status=ProbeStatus.WARN,
                     is_blocker=self.is_blocker,
                     summary="Device Unauthorized",
+                    description_key=DESCRIPTION_DEVICE_UNAUTHORIZED,
+                    description_params={"serial": unauth_serial},
                     description=f"Device detected ({unauth_serial}), but USB debugging is not yet authorized.",
                     metadata=metadata,
                     actions=[
@@ -800,6 +850,8 @@ class AdbDeviceProbe(BaseProbe):
                     status=ProbeStatus.WARN,
                     is_blocker=self.is_blocker,
                     summary="Device Booting",
+                    description_key=DESCRIPTION_DEVICE_BOOTING,
+                    description_params={"serial": first_serial, "state": first_state},
                     description=f"Device detected ({first_serial}, state: {first_state}). It is currently booting up or offline. Please wait a few seconds...",
                     metadata=metadata,
                     actions=[
@@ -840,13 +892,20 @@ class AdbDeviceProbe(BaseProbe):
         if active_dev.is_locked is not False:
             is_locked = active_dev.is_locked is True
             summary = "Device Locked" if is_locked else "Lock State Unknown"
-            description = (
-                f"ADB connected to {display_name}, but the Android lock screen is active. "
-                "Unlock the device and enter the home screen before running a task."
-                if is_locked
-                else f"ADB connected to {display_name}, but Android lock-screen state could not "
-                "be verified. Keep the device unlocked on the home screen and check again."
-            )
+            if is_locked:
+                description = (
+                    f"ADB connected to {display_name}, but the Android lock screen is active. "
+                    "Unlock the device and enter the home screen before running a task."
+                )
+                description_key = DESCRIPTION_CONNECTED_BUT_LOCKED
+                description_params = {"displayName": display_name}
+            else:
+                description = (
+                    f"ADB connected to {display_name}, but Android lock-screen state could not "
+                    "be verified. Keep the device unlocked on the home screen and check again."
+                )
+                description_key = DESCRIPTION_CONNECTED_LOCK_UNVERIFIED
+                description_params = {"displayName": display_name}
             return ProbeResult(
                 id=self.probe_id,
                 category=self.category,
@@ -854,6 +913,8 @@ class AdbDeviceProbe(BaseProbe):
                 status=ProbeStatus.WARN,
                 is_blocker=self.is_blocker,
                 summary=summary,
+                description_key=description_key,
+                description_params=description_params,
                 description=description,
                 metadata=metadata,
                 actions=[
@@ -875,6 +936,8 @@ class AdbDeviceProbe(BaseProbe):
             status=ProbeStatus.PASS,
             is_blocker=self.is_blocker,
             summary="Connected",
+            description_key=DESCRIPTION_CONNECTED_PERCEPTION,
+            description_params={"serial": display_name},
             description=f"ADB connected to {display_name}. Ready for perception and touch automation.",
             metadata=metadata,
             actions=[

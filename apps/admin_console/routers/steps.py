@@ -45,7 +45,7 @@ async def get_step_traces_endpoint(step_id: str):
     try:
         session_id = step_repo.get_step_session_id(step_id)
         if not session_id:
-            raise HTTPException(status_code=404, detail="Step not found")
+            raise HTTPException(status_code=404, detail="未找到步骤")
         return trace_repo.get_step_traces_tree(session_id, step_id)
     except HTTPException as e:
         raise e
@@ -72,7 +72,7 @@ async def get_trace(trace_id: str, session_id: str = None, step_number: int = No
         db_path = _resolve_trace_db_path(session_id, step_number)
         trace_dict = trace_repo.get_trace_by_id(trace_id, db_path=db_path)
         if not trace_dict:
-            raise HTTPException(status_code=404, detail="Trace not found")
+            raise HTTPException(status_code=404, detail="未找到执行追踪")
 
         if trace_dict.get("payload"):
             try:
@@ -96,7 +96,7 @@ async def download_trace(trace_id: str, session_id: str = None, step_number: int
         db_path = _resolve_trace_db_path(session_id, step_number)
         trace_dict = trace_repo.get_trace_by_id(trace_id, db_path=db_path)
         if not trace_dict or not trace_dict.get("payload"):
-            raise HTTPException(status_code=404, detail="Payload not found")
+            raise HTTPException(status_code=404, detail="未找到数据载荷")
 
         return PlainTextResponse(
             trace_dict["payload"],
