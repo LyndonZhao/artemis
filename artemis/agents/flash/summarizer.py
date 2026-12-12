@@ -161,14 +161,15 @@ class VisualStepSummarizer(StepMemoryService):
             flush_timeout_s=flush_timeout_s,
         )
 
-        # Initialize lightweight VLM: prioritize explicit model_name
+        # Initialize the step summarizer's VLM. The summarizer node owns the
+        # provider; follow it so a run pinned to a non-Google provider (e.g.
+        # anthropic/MiniMax) does not construct a Google client with no key.
+        # `model_name` still names the lightweight model id when the caller
+        # passes one, but it must not force the provider.
         target_model = model_name or "gemini-2.5-flash-lite"
         self._model_name = target_model
         try:
-            if model_name:
-                self._llm = get_google_llm(model_name=target_model, temperature=0.0)
-            else:
-                self._llm = get_llm(ctx, name="summarizer", is_utils=True)
+            self._llm = get_llm(ctx, name="summarizer")
         except Exception:
             self._llm = get_google_llm(model_name=target_model, temperature=0.0)
         try:
