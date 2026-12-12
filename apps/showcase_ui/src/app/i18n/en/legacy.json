@@ -1,0 +1,16 @@
+{
+  "title": "👣 Real-time Agent Stream (Legacy Card View)",
+  "subtitle": "Select a session to monitor raw agent activity",
+  "activeSession": "Active Session:",
+  "selectSession": "-- Select a Session --",
+  "unnamedGoal": "Unnamed Goal",
+  "refreshButton": "🔄 Refresh",
+  "noStreamActivity": "No Stream Activity Selected",
+  "selectRunningSessionHint": "Please select a running session from the dropdown above to view real-time log payloads.",
+  "messageToUser": "💬 Message to User / Summary:",
+  "modelThinking": "🧠 Model Thinking Process (Click to expand)",
+  "rawPlanThoughts": "📝 Raw Plan / Thoughts (Click to expand)",
+  "toolCallDetails": "🛠️ Tool Call Details (Click to expand)",
+  "executionResult": "✓ Execution Result (Click to expand)",
+  "rawPayloadData": "📄 Raw Payload Data (Click to expand)"
+}

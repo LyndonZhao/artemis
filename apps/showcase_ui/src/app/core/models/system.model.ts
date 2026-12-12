@@ -79,7 +79,11 @@ export interface ProbeResult {
   status: ProbeStatus;
   is_blocker: boolean;
   summary: string;
+  summary_key?: string | null;
+  summary_params?: Record<string, any>;
   description: string;
+  description_key?: string | null;
+  description_params?: Record<string, any>;
   metadata: Record<string, any>;
   actions: ProbeAction[];
 }

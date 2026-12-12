@@ -1,0 +1,16 @@
+{
+  "title": "👣 实时智能体流（旧版卡片视图）",
+  "subtitle": "选择一个会话以监控智能体的原始活动",
+  "activeSession": "当前会话：",
+  "selectSession": "-- 选择会话 --",
+  "unnamedGoal": "未命名目标",
+  "refreshButton": "🔄 刷新",
+  "noStreamActivity": "未选择任何流活动",
+  "selectRunningSessionHint": "请从上方下拉框中选择一个运行中的会话，以查看实时日志数据。",
+  "messageToUser": "💬 给用户的消息 / 摘要：",
+  "modelThinking": "🧠 模型思考过程（点击展开）",
+  "rawPlanThoughts": "📝 原始计划 / 思考（点击展开）",
+  "toolCallDetails": "🛠️ 工具调用详情（点击展开）",
+  "executionResult": "✓ 执行结果（点击展开）",
+  "rawPayloadData": "📄 原始数据载荷（点击展开）"
+}

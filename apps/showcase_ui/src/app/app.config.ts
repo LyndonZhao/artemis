@@ -14,16 +14,44 @@
  * limitations under the License.
  */
 
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withXhr } from '@angular/common/http';
+import { TranslocoService, provideTransloco } from '@jsverse/transloco';
 
 import { routes } from './app.routes';
+import { I18nService } from './i18n/i18n.service';
+import { bindTranslate } from './i18n/translate';
+import {
+  AVAILABLE_LANGS,
+  DEFAULT_LANG,
+  FALLBACK_LANG,
+  StaticTranslocoLoader
+} from './i18n/translations';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withXhr())
+    provideHttpClient(withXhr()),
+    provideTransloco({
+      config: {
+        availableLangs: AVAILABLE_LANGS,
+        defaultLang: DEFAULT_LANG,
+        fallbackLang: FALLBACK_LANG,
+        reRenderOnLangChange: true,
+        missingHandler: {
+          logMissingKey: true,
+          useFallbackTranslation: true
+        }
+      },
+      loader: StaticTranslocoLoader
+    }),
+    provideAppInitializer(() => {
+      const i18n = inject(I18nService);
+      const transloco = inject(TranslocoService);
+      bindTranslate((key, params) => transloco.translate(key, params ?? {}));
+      i18n.activate();
+    })
   ]
 };

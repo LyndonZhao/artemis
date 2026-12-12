@@ -17,31 +17,32 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-nav-switcher',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslocoPipe],
   template: `
-    <nav class="floating-nav-switcher" aria-label="Main Navigation">
-      <a 
-        routerLink="/" 
-        routerLinkActive="active" 
+    <nav class="floating-nav-switcher" [attr.aria-label]="'nav.mainNavigation' | transloco">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
         [routerLinkActiveOptions]="{exact: true}"
         class="nav-tab-btn"
-        title="Return to Home Launcher to start a new task"
+        [title]="'nav.newHomeTooltip' | transloco"
       >
         <span class="material-symbols-outlined tab-icon">add_task</span>
-        <span class="tab-label">New / Home</span>
+        <span class="tab-label">{{ 'nav.newHome' | transloco }}</span>
       </a>
-      <a 
-        routerLink="/workspace" 
-        routerLinkActive="active" 
+      <a
+        routerLink="/workspace"
+        routerLinkActive="active"
         class="nav-tab-btn"
-        title="Open Workspace"
+        [title]="'nav.workspaceTooltip' | transloco"
       >
         <span class="material-symbols-outlined tab-icon">space_dashboard</span>
-        <span class="tab-label">Workspace</span>
+        <span class="tab-label">{{ 'nav.workspace' | transloco }}</span>
       </a>
     </nav>
   `,

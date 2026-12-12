@@ -1,0 +1,10 @@
+{
+  "tokensCount": "{{count}} tokens",
+  "tokensCountK": "{{count}}k tokens",
+  "tokensCountM": "{{count}}M tokens",
+  "noLogsAvailable": "No logs available.",
+  "taskStoppedManually": "Task stopped manually.",
+  "executionCompletedVerified": "Execution completed and verified by checker.",
+  "taskCompletedSuccessfully": "Task completed successfully.",
+  "sessionInProgressOrEnded": "Execution session in progress or ended."
+}

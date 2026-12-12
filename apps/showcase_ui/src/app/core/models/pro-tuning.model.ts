@@ -20,6 +20,8 @@
  * and `EXPLORER_TIERS` in `artemis/agents/explorer/tiers.py`.
  */
 
+import { t } from '../../i18n/translate';
+
 export type VerificationLevelId = 'off' | 'final' | 'checkpoints' | 'strict';
 export type ExplorerModeId = 'flash' | 'pro' | 'ultra';
 
@@ -44,89 +46,103 @@ export interface TuningLevel<TId extends string = string> {
 export const VERIFICATION_LEVELS: readonly TuningLevel<VerificationLevelId>[] = [
   {
     id: 'off',
-    label: 'Off',
-    tagline: 'No checking. The run ends as soon as the task looks done.',
-    latency: 'no extra time',
-    runs: [
-      'Each step is treated as finished the moment it is carried out.',
-      'You get the full action trace, but no pass / fail verdict.'
-    ],
-    skips: ['Nothing is double-checked and nothing is retried.'],
-    bestFor: 'Quick tries and demos, when you only want to watch what happens.'
+    get label() { return t('tuning.verifyOffLabel'); },
+    get tagline() { return t('tuning.verifyOffTagline'); },
+    get latency() { return t('tuning.verifyOffLatency'); },
+    get runs() {
+      return [
+        t('tuning.verifyOffRun1'),
+        t('tuning.verifyOffRun2')
+      ];
+    },
+    get skips() { return [t('tuning.verifyOffSkip1')]; },
+    get bestFor() { return t('tuning.verifyOffBestFor'); }
   },
   {
     id: 'final',
-    label: 'At the end',
-    tagline: 'One check of the finished result against your goal. This is the default.',
-    latency: 'adds about 20–60 s at the end',
-    runs: [
-      'When the task finishes, the final screen, the step history and the device state are compared with what you asked for.',
-      'If the result does not match, the task goes back and tries to fix it, up to 3 times.'
-    ],
-    skips: ['Nothing is checked while the task is still running.'],
-    bestFor: 'Everyday tasks: an honest pass / fail without slowing the run down.'
+    get label() { return t('tuning.verifyFinalLabel'); },
+    get tagline() { return t('tuning.verifyFinalTagline'); },
+    get latency() { return t('tuning.verifyFinalLatency'); },
+    get runs() {
+      return [
+        t('tuning.verifyFinalRun1'),
+        t('tuning.verifyFinalRun2')
+      ];
+    },
+    get skips() { return [t('tuning.verifyFinalSkip1')]; },
+    get bestFor() { return t('tuning.verifyFinalBestFor'); }
   },
   {
     id: 'checkpoints',
-    label: 'Every step',
-    tagline: 'Each step is checked as soon as it is done, plus the final check.',
-    latency: 'a short check after each step, done in the background',
-    runs: [
-      'Every step is checked right after it completes, using the screenshots from that moment.',
-      'If a step went wrong, it gets fixed before moving on (up to 2 tries per step).',
-      'A failed test condition is written down and the task keeps going.',
-      'The final check still runs at the end.'
-    ],
-    bestFor: 'Long tasks where one early mistake would spoil everything after it.'
+    get label() { return t('tuning.verifyCheckpointsLabel'); },
+    get tagline() { return t('tuning.verifyCheckpointsTagline'); },
+    get latency() { return t('tuning.verifyCheckpointsLatency'); },
+    get runs() {
+      return [
+        t('tuning.verifyCheckpointsRun1'),
+        t('tuning.verifyCheckpointsRun2'),
+        t('tuning.verifyCheckpointsRun3'),
+        t('tuning.verifyCheckpointsRun4')
+      ];
+    },
+    get bestFor() { return t('tuning.verifyCheckpointsBestFor'); }
   },
   {
     id: 'strict',
-    label: 'Strict',
-    tagline: 'Every step is checked, with more retries. The first failed test stops the run.',
-    latency: 'slowest: more checks and more retries',
-    runs: [
-      'Each check takes longer and gets more attempts: 4 fixes per step and 5 at the end.',
-      'The first failed test condition stops the run immediately, with the evidence attached.'
-    ],
-    bestFor: 'Release checks and regression runs, where a wrong pass is never acceptable.'
+    get label() { return t('tuning.verifyStrictLabel'); },
+    get tagline() { return t('tuning.verifyStrictTagline'); },
+    get latency() { return t('tuning.verifyStrictLatency'); },
+    get runs() {
+      return [
+        t('tuning.verifyStrictRun1'),
+        t('tuning.verifyStrictRun2')
+      ];
+    },
+    get bestFor() { return t('tuning.verifyStrictBestFor'); }
   }
 ];
 
 export const EXPLORER_MODES: readonly TuningLevel<ExplorerModeId>[] = [
   {
     id: 'flash',
-    label: 'Quick glance',
-    tagline: 'Finds buttons and text on the screen in a single look.',
-    latency: '1 look per search',
-    runs: [
-      'Something on screen is asked for by name, icon or colour and its position comes back straight away.',
-      'Several things can be looked up at once.'
-    ],
-    skips: ['No zooming in and no second try.'],
-    bestFor: 'Ordinary apps with clearly labelled buttons, icons and text.'
+    get label() { return t('tuning.explorerFlashLabel'); },
+    get tagline() { return t('tuning.explorerFlashTagline'); },
+    get latency() { return t('tuning.explorerFlashLatency'); },
+    get runs() {
+      return [
+        t('tuning.explorerFlashRun1'),
+        t('tuning.explorerFlashRun2')
+      ];
+    },
+    get skips() { return [t('tuning.explorerFlashSkip1')]; },
+    get bestFor() { return t('tuning.explorerFlashBestFor'); }
   },
   {
     id: 'pro',
-    label: 'Second look',
-    tagline: 'Takes up to 3 looks, thinking in between, before answering.',
-    latency: 'up to 3 looks per search',
-    runs: [
-      'The screen layout is read first, then the picture is searched.',
-      'If the first try misses, a different approach is tried within the 3 looks.'
-    ],
-    skips: ['Still no zooming into small areas, to keep searches short.'],
-    bestFor: 'Things described by where they are ("the switch next to Wi-Fi") or with unclear labels.'
+    get label() { return t('tuning.explorerProLabel'); },
+    get tagline() { return t('tuning.explorerProTagline'); },
+    get latency() { return t('tuning.explorerProLatency'); },
+    get runs() {
+      return [
+        t('tuning.explorerProRun1'),
+        t('tuning.explorerProRun2')
+      ];
+    },
+    get skips() { return [t('tuning.explorerProSkip1')]; },
+    get bestFor() { return t('tuning.explorerProBestFor'); }
   },
   {
     id: 'ultra',
-    label: 'Close-up',
-    tagline: 'Zooms into parts of the screen and takes up to 8 looks.',
-    latency: 'up to 8 looks per search (slowest)',
-    runs: [
-      'Parts of the screen can be cropped and magnified to read tiny text and crowded layouts piece by piece.',
-      'Later looks reuse the earlier ones, so they cost less time than they sound.'
-    ],
-    bestFor: 'Crowded screens, tiny targets, charts and drawings, and checks where exact placement matters.'
+    get label() { return t('tuning.explorerUltraLabel'); },
+    get tagline() { return t('tuning.explorerUltraTagline'); },
+    get latency() { return t('tuning.explorerUltraLatency'); },
+    get runs() {
+      return [
+        t('tuning.explorerUltraRun1'),
+        t('tuning.explorerUltraRun2')
+      ];
+    },
+    get bestFor() { return t('tuning.explorerUltraBestFor'); }
   }
 ];
 

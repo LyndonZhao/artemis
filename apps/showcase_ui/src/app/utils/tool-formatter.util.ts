@@ -15,6 +15,7 @@
  */
 
 import { ActionParam } from '../core/models/stream.model';
+import { t } from '../i18n/translate';
 import { extractNumbersFromCoordinateValue, isPureDirectionString, parseSequenceCoordinates } from './image-overlay.util';
 
 // Tool objects are replaced (not mutated) when a trace is updated, so a
@@ -132,13 +133,20 @@ function parseVideoResultText(text: string): Partial<VideoAnalysisView> {
     return { outcome: 'complete', reuse: 'full', summary: value.replace(/^CACHED VIDEO ANALYSIS:\s*/, '') };
   }
   if (value.startsWith('PARTIAL VIDEO ANALYSIS')) {
-    return { outcome: 'partial', reuse: 'partial', summary: value };
+    return {
+      outcome: 'partial',
+      reuse: 'partial',
+      summary: value.replace(/^PARTIAL VIDEO ANALYSIS/, t('tools.partialVideoAnalysisLabel'))
+    };
   }
   if (value.startsWith('All sub-agent chunks failed') || value.startsWith('Error:')) {
-    return { outcome: 'failed', summary: value };
+    return {
+      outcome: 'failed',
+      summary: value.replace(/^All sub-agent chunks failed/, t('tools.allSubAgentChunksFailed'))
+    };
   }
   if (value.includes('Analysis is already in progress in another video agent')) {
-    return { outcome: 'waiting', summary: 'Another video agent is already analyzing this evidence.' };
+    return { outcome: 'waiting', summary: t('tools.anotherAgentAnalyzing') };
   }
   return { outcome: 'complete', summary: value };
 }
@@ -175,14 +183,14 @@ export function getVideoAnalysisView(tool: any): VideoAnalysisView | null {
   const completedCount = Number(structured.completed_count ?? completedRanges.length ?? 0);
   const totalCount = Number(structured.total_count ?? (completedRanges.length + failedRanges.length));
   const titleByOutcome: Record<VideoAnalysisOutcome, string> = {
-    running: 'Analyzing screen recording',
-    recovering: 'Analyzing unfinished recording segment',
-    waiting: 'Waiting for existing video analysis',
+    running: t('tools.analyzingScreenRecording'),
+    recovering: t('tools.analyzingUnfinishedSegment'),
+    waiting: t('tools.waitingForVideoAnalysis'),
     complete: structured.reuse === 'full' || parsed.reuse === 'full'
-      ? 'Reused video analysis'
-      : 'Analyzed screen recording',
-    partial: 'Video analysis partially completed',
-    failed: 'Video analysis returned no result'
+      ? t('tools.reusedVideoAnalysis')
+      : t('tools.analyzedScreenRecording'),
+    partial: t('tools.videoAnalysisPartial'),
+    failed: t('tools.videoAnalysisNoResult')
   };
 
   return {
@@ -223,7 +231,7 @@ export function getVideoToolTarget(tool: any): string | null {
   }
   if (args.start_time !== undefined || args.end_time !== undefined) {
     const start = args.start_time ?? 0;
-    const end = args.end_time ? `${args.end_time}s` : 'end';
+    const end = args.end_time ? `${args.end_time}s` : t('tools.end');
     return `${start}s - ${end}`;
   }
   if (args.purpose) {
@@ -558,9 +566,9 @@ export function getToolDisplayLabel(tool: any, isFirstSaveNote: boolean = false)
     case 'manage_app':
     case 'launch_app': {
       const rawApp = args.app_name || args.package_name || args.app || '';
-      const app = rawApp ? (rawApp.charAt(0).toUpperCase() + rawApp.slice(1)) : 'Application';
+      const app = rawApp ? (rawApp.charAt(0).toUpperCase() + rawApp.slice(1)) : t('tools.application');
       const rawAction = args.action ? String(args.action).toLowerCase() : '';
-      const verb = rawAction === 'launch' ? 'Launching' : (rawAction === 'stop' || rawAction === 'close' ? 'Stopping' : 'Managing');
+      const verb = rawAction === 'launch' ? t('tools.launching') : (rawAction === 'stop' || rawAction === 'close' ? t('tools.stopping') : t('tools.managing'));
       return `${verb} "${app}"`;
     }
 
@@ -568,143 +576,146 @@ export function getToolDisplayLabel(tool: any, isFirstSaveNote: boolean = false)
     case 'wait_delay':
     case 'wait': {
       const delay = args.delay_seconds || args.seconds || args.delay || args.duration;
-      return delay ? `Waiting for ${delay} second${Number(delay) > 1 ? 's' : ''}...` : 'Waiting for delay...';
+      if (!delay) return t('tools.waitingForDelay');
+      return Number(delay) > 1
+        ? t('tools.waitingForSeconds', { count: delay })
+        : t('tools.waitingForSecond', { count: delay });
     }
     case 'wait_for_text': {
       const text = args.text || args.target_text || '';
-      return text ? `Waiting for text "${text}" to appear on screen` : 'Waiting for text on screen';
+      return text ? t('tools.waitingForTextToAppear', { text }) : t('tools.waitingForTextOnScreen');
     }
 
     case 'input_text':
     case 'input': {
       const text = args.text || args.input_text || '';
-      return text ? `Entering text "${text}" into field` : 'Entering text into input field';
+      return text ? t('tools.enteringTextIntoField', { text }) : t('tools.enteringTextIntoInputField');
     }
     case 'focus_and_input_text': {
       const text = args.text || args.input_text || '';
-      return text ? `Focusing field and typing "${text}"` : 'Focusing field and entering text';
+      return text ? t('tools.focusingFieldAndTyping', { text }) : t('tools.focusingFieldAndEnteringText');
     }
     case 'focus_and_clear_text':
-      return 'Focusing and clearing field text';
+      return t('tools.focusingAndClearingFieldText');
 
     case 'click':
     case 'tap': {
       const target = args.target_text || args.text || args.query || '';
-      return target ? `Tapping on "${target}"` : 'Tapping on screen element';
+      return target ? t('tools.tappingOn', { target }) : t('tools.tappingOnScreenElement');
     }
     case 'click_sequence':
-      return 'Executing click sequence';
+      return t('tools.executingClickSequence');
     case 'long_press': {
       const target = args.target_text || args.text || '';
-      return target ? `Long pressing on "${target}"` : 'Long pressing screen element';
+      return target ? t('tools.longPressingOn', { target }) : t('tools.longPressingScreenElement');
     }
     case 'swipe': {
       const dir = args.action || args.direction || '';
-      return dir ? `Swiping ${String(dir).toUpperCase()} on screen` : 'Swiping screen';
+      return dir ? t('tools.swipingDirectionOnScreen', { direction: String(dir).toUpperCase() }) : t('tools.swipingScreen');
     }
     case 'press_key': {
       const key = args.key || args.keycode || '';
-      return key ? `Pressing key ${String(key).toUpperCase()}` : 'Pressing hardware key';
+      return key ? t('tools.pressingKey', { key: String(key).toUpperCase() }) : t('tools.pressingHardwareKey');
     }
 
     case 'save_note':
-      return isFirstSaveNote ? 'Creating note' : 'Saving note';
+      return isFirstSaveNote ? t('tools.creatingNote') : t('tools.savingNote');
     case 'read_note':
-      return 'Reading note';
+      return t('tools.readingNote');
     case 'list_notes':
-      return 'Browsing all saved notes';
+      return t('tools.browsingAllSavedNotes');
     case 'update_note':
-      return 'Updating note';
+      return t('tools.updatingNote');
     case 'append_note':
-      return 'Updating note';
+      return t('tools.updatingNote');
 
     case 'object_detection': {
       const q = Array.isArray(args.queries) ? args.queries.join(', ') : (args.queries || '');
-      return q ? `Locating on screen: "${q}"` : 'Locating elements on screen';
+      return q ? t('tools.locatingOnScreen', { query: q }) : t('tools.locatingElementsOnScreen');
     }
     case 'ask_explorer': {
       const query = args.query || args.prompt || '';
-      return query ? `Searching on screen: "${query}"` : 'Searching on screen';
+      return query ? t('tools.searchingOnScreenFor', { query }) : t('tools.searchingOnScreen');
     }
     case 'report_failure_analysis': {
       const reason = args.reason || args.analysis || '';
-      return reason ? `Investigating issue: ${reason}` : 'Investigating execution issue';
+      return reason ? t('tools.investigatingIssueWithReason', { reason }) : t('tools.investigatingExecutionIssue');
     }
     case 'run_adb_command':
     case 'run_short_adb_command': {
       const cmd = args.command || args.cmd || '';
-      return cmd ? `Running command: ${cmd}` : 'Running system command';
+      return cmd ? t('tools.runningCommand', { command: cmd }) : t('tools.runningSystemCommand');
     }
     case 'search_logs':
     case 'read_logs': {
       const q = args.query || args.filter || '';
-      return q ? `Searching logs for "${q}"` : 'Analyzing system logs';
+      return q ? t('tools.searchingLogsFor', { query: q }) : t('tools.analyzingSystemLogs');
     }
     case 'log_analyzer':
     case 'output_analyzer':
-      return 'Analyzing logs';
+      return t('tools.analyzingLogs');
     case 'diagnoser':
     case 'diagnose':
-      return 'Diagnosing issue';
+      return t('tools.diagnosingIssue');
     case 'video_analyzer':
     case 'video_analyzer_pure':
-      return 'Analyzing screen recording';
+      return t('tools.analyzingScreenRecording');
     case 'extract_segment_metadata': {
       const start = args.start_time !== undefined ? `${args.start_time}s` : '';
       const end = args.end_time !== undefined ? `${args.end_time}s` : '';
-      const range = (start && end) ? ` (${start} - ${end})` : (start ? ` (from ${start})` : '');
-      return `Cropping screen recording segment${range}`;
+      const range = (start && end) ? ` (${start} - ${end})` : (start ? ` (${t('tools.from')} ${start})` : '');
+      return `${t('tools.croppingScreenRecordingSegment')}${range}`;
     }
     case 'spawn_sub_agent': {
       const q = args.specific_query || args.query || args.prompt || '';
-      return q ? `Analyzing recording with sub-agent: "${q}"` : 'Analyzing recording with sub-agent';
+      return q ? t('tools.analyzingRecordingWithSubAgentFor', { query: q }) : t('tools.analyzingRecordingWithSubAgent');
     }
     case 'analyze_audio_only': {
       const q = args.specific_query || args.query || '';
-      return q ? `Analyzing audio track: "${q}"` : 'Analyzing recording audio track';
+      return q ? t('tools.analyzingAudioTrackFor', { query: q }) : t('tools.analyzingRecordingAudioTrack');
     }
     case 'search_history': {
       const q = args.query || '';
       const range = Array.isArray(args.step_range) && args.step_range.length
-        ? ` in steps ${args.step_range[0]}–${args.step_range[args.step_range.length - 1]}`
+        ? ` ${t('tools.inSteps')} ${args.step_range[0]}–${args.step_range[args.step_range.length - 1]}`
         : '';
-      return q ? `Searching execution history for "${q}"${range}` : `Searching execution history${range}`;
+      return q ? `${t('tools.searchingExecutionHistoryFor', { query: q })}${range}` : `${t('tools.searchingExecutionHistory')}${range}`;
     }
     case 'replay_steps': {
       const n = args.start_step;
       const end = args.end_step;
       if (n !== undefined && n !== '' && end !== undefined && end !== null && end !== '' && String(end) !== String(n)) {
-        return `Reviewing steps ${n}–${end}`;
+        return t('tools.reviewingStepsRange', { start: n, end });
       }
-      return n !== undefined && n !== '' ? `Reviewing step ${n}` : 'Reviewing step details';
+      return n !== undefined && n !== '' ? t('tools.reviewingStep', { step: n }) : t('tools.reviewingStepDetails');
     }
     case 'get_step_screenshot': {
       const n = args.step_number;
       const variant = String(args.which || '').toLowerCase();
       if (variant === 'overlay') {
-        return n !== undefined && n !== '' ? `Looking at where step ${n}'s action landed` : 'Looking at where an action landed';
+        return n !== undefined && n !== '' ? t('tools.lookingAtWhereStepActionLanded', { step: n }) : t('tools.lookingAtWhereActionLanded');
       }
-      const which = variant === 'post' ? 'after' : 'before';
-      return n !== undefined && n !== '' ? `Looking at the screen ${which} step ${n}` : 'Looking at a step screenshot';
+      const which = variant === 'post' ? t('tools.after') : t('tools.before');
+      return n !== undefined && n !== '' ? t('tools.lookingAtScreenAtStep', { when: which, step: n }) : t('tools.lookingAtStepScreenshot');
     }
     case 'probe_device': {
       const kind = args.kind ? String(args.kind).replace(/_/g, ' ') : '';
-      return kind ? `Reading ${kind} from the device` : 'Reading device state';
+      return kind ? t('tools.readingKindFromDevice', { kind }) : t('tools.readingDeviceState');
     }
     case 'outputter':
     case 'output_synthesis':
-      return 'Synthesizing output report';
+      return t('tools.synthesizingOutputReport');
     case 'web_search': {
       const q = args.query || '';
-      return q ? `Searching web for "${q}"` : 'Searching the web';
+      return q ? t('tools.searchingWebFor', { query: q }) : t('tools.searchingTheWeb');
     }
     case 'read_url':
-      return 'Fetching web page';
+      return t('tools.fetchingWebPage');
     case 'compress_history':
       return getCompressionLabel(tool);
 
     default:
-      return `Executing ${cleanName.split('_').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}`;
+      return t('tools.executingTool', { name: cleanName.split('_').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') });
   }
 }
 
@@ -722,49 +733,49 @@ export function getCompressionLabel(tool: any): string {
   const end = Number(args.end_step);
   const hasRange = Number.isFinite(start) && Number.isFinite(end) && start > 0 && end > 0;
   const range = hasRange
-    ? (start === end ? `step ${start}` : `steps ${start}–${end}`)
-    : 'earlier steps';
+    ? (start === end ? t('tools.stepRangeSingle', { step: start }) : t('tools.stepRangePlural', { start, end }))
+    : t('tools.earlierSteps');
   const rangeCapitalized = range.charAt(0).toUpperCase() + range.slice(1);
   const status = String(tool?.status || '').toLowerCase();
   const phase = getCompressionPhase(tool);
 
   if (status === 'failed' || phase === 'failed') {
-    return `Couldn't condense ${range} yet; keeping the full record and retrying later`;
+    return t('tools.condenseFailed', { range });
   }
   if (status !== 'success') {
     const note = String(args.note || '').toLowerCase();
-    if (note === 'retrying') return `Retrying the memory summary for ${range}…`;
+    if (note === 'retrying') return t('tools.retryingMemorySummary', { range });
     if (note === 'held' || phase === 'ready') {
       const swapAt = Number(args.swap_at_tokens);
       const heldContext = Number(args.context_tokens);
-      const heldParts = [`Short memory for ${range} is ready; keeping the full record until working memory fills up`];
+      const heldParts = [t('tools.shortMemoryReady', { range })];
       if (heldContext > 0 && swapAt > 0) {
-        heldParts.push(`≈ ${formatTokenFigure(heldContext)} of ${formatTokenFigure(swapAt)} tokens`);
+        heldParts.push(t('tools.approxTokensOf', { used: formatTokenFigure(heldContext), total: formatTokenFigure(swapAt) }));
       }
       return heldParts.join(' · ');
     }
-    return `Condensing ${range} into a short memory to free up room…`;
+    return t('tools.condensingIntoShortMemory', { range });
   }
 
   const parts: string[] = [];
   const source = Number(args.source_tokens);
   const summary = Number(args.summary_tokens);
   if (args.forced) {
-    parts.push(`${rangeCapitalized} condensed into a recap to free up memory`);
+    parts.push(t('tools.condensedIntoRecap', { range: rangeCapitalized }));
   } else {
-    parts.push(`${rangeCapitalized} condensed into a short memory`);
+    parts.push(t('tools.condensedIntoShortMemory', { range: rangeCapitalized }));
     if (source > 0 && summary > 0) {
       const factor = source / summary;
-      const factorText = factor >= 2 ? ` (${Math.round(factor)}× smaller)` : '';
-      parts.push(`${formatTokenFigure(source)} → ${formatTokenFigure(summary)} tokens${factorText}`);
+      const factorText = factor >= 2 ? t('tools.timesSmaller', { factor: Math.round(factor) }) : '';
+      parts.push(`${t('tools.tokenReduction', { source: formatTokenFigure(source), summary: formatTokenFigure(summary) })}${factorText}`);
     }
   }
   const context = Number(args.context_tokens);
   const budget = Number(args.context_budget);
   if (context > 0) {
     parts.push(budget > 0
-      ? `working memory ≈ ${formatTokenFigure(context)} of ${formatTokenFigure(budget)} tokens`
-      : `working memory ≈ ${formatTokenFigure(context)} tokens`);
+      ? t('tools.workingMemoryOfBudget', { used: formatTokenFigure(context), budget: formatTokenFigure(budget) })
+      : t('tools.workingMemoryTokens', { used: formatTokenFigure(context) }));
   }
   return parts.join(' · ');
 }
@@ -802,13 +813,13 @@ export function getCompressionPhase(tool: any): CompressionPhase {
 export function getCompressionPhaseLabel(tool: any): string {
   switch (getCompressionPhase(tool)) {
     case 'ready':
-      return 'Summary ready; kept in reserve until the context fills up';
+      return t('tools.summaryReadyKeptInReserve');
     case 'applied':
-      return 'Replaced this stretch with its summary';
+      return t('tools.replacedStretchWithSummary');
     case 'failed':
-      return 'Summary failed; full record kept';
+      return t('tools.summaryFailedFullRecordKept');
     default:
-      return 'Summarizing this stretch';
+      return t('tools.summarizingThisStretch');
   }
 }
 
@@ -898,76 +909,76 @@ export function getToolIcon(tool: any): string {
  * Get formatted title for a tool call card
  */
 export function getToolTitle(tool: any): string {
-  if (!tool || !tool.name) return 'Tool Call';
+  if (!tool || !tool.name) return t('tools.toolCall');
   const cleanName = tool.name.replace(/^(_)?exec_/, '');
   const name = cleanName.toLowerCase();
   switch (name) {
     case 'click':
     case 'tap':
-      return 'Tapping Element';
+      return t('tools.tappingElement');
     case 'click_sequence':
-      return 'Executing Click Sequence';
+      return t('tools.executingClickSequenceTitle');
     case 'long_press':
-      return 'Long Pressing Element';
+      return t('tools.longPressingElement');
     case 'input_text':
     case 'input':
-      return 'Entering Text';
+      return t('tools.enteringText');
     case 'swipe':
     case 'scroll': {
       const args = getToolArgs(tool);
       const dir = args.direction || args.gesture || (typeof args.action === 'string' ? args.action : '');
-      if (dir && isPureDirectionString(dir)) return `Swiping Screen (${String(dir).toUpperCase()})`;
-      return 'Swiping Screen';
+      if (dir && isPureDirectionString(dir)) return t('tools.swipingScreenDirection', { direction: String(dir).toUpperCase() });
+      return t('tools.swipingScreenTitle');
     }
     case 'drag':
     case 'drag_and_drop':
-      return 'Dragging Screen';
+      return t('tools.draggingScreen');
     case 'press_key':
-      return 'Pressing Hardware Key';
+      return t('tools.pressingHardwareKeyTitle');
     case 'manage_app':
     case 'launch_app': {
       const args = getToolArgs(tool);
       const rawAction = args.action ? String(args.action).toLowerCase() : '';
-      if (rawAction === 'launch') return 'Launching Application';
-      if (rawAction === 'stop' || rawAction === 'close') return 'Stopping Application';
-      return 'Managing Application';
+      if (rawAction === 'launch') return t('tools.launchingApplication');
+      if (rawAction === 'stop' || rawAction === 'close') return t('tools.stoppingApplication');
+      return t('tools.managingApplication');
     }
     case 'wait_for_delay':
     case 'wait_delay':
-      return 'Waiting for Delay';
+      return t('tools.waitingForDelayTitle');
     case 'wait_for_text':
-      return 'Waiting for Text';
+      return t('tools.waitingForTextTitle');
     case 'object_detection':
-      return 'Locating Elements';
+      return t('tools.locatingElements');
     case 'ask_explorer':
-      return 'Searching on Screen';
+      return t('tools.searchingOnScreenTitle');
     case 'report_failure_analysis':
-      return 'Investigating Issue';
+      return t('tools.investigatingIssue');
     case 'run_adb_command':
     case 'run_short_adb_command':
-      return 'Running System Command';
+      return t('tools.runningSystemCommandTitle');
     case 'web_search':
-      return 'Web Search';
+      return t('tools.webSearch');
     case 'read_url':
-      return 'Fetching Web Page';
+      return t('tools.fetchingWebPageTitle');
     case 'search_logs':
     case 'read_logs':
-      return 'Searching Logs';
+      return t('tools.searchingLogs');
     case 'log_analyzer':
     case 'output_analyzer':
-      return 'Analyzing Logs';
+      return t('tools.analyzingLogsTitle');
     case 'diagnoser':
     case 'diagnose':
-      return 'Diagnosing Issue';
+      return t('tools.diagnosingIssueTitle');
     case 'video_analyzer':
     case 'video_analyzer_pure':
-      return 'Analyzing Screen Recording';
+      return t('tools.analyzingScreenRecording');
     case 'extract_segment_metadata':
-      return 'Cropping Screen Recording';
+      return t('tools.croppingScreenRecording');
     case 'spawn_sub_agent':
-      return 'Delegating Video Analysis';
+      return t('tools.delegatingVideoAnalysis');
     case 'analyze_audio_only':
-      return 'Analyzing Audio Track';
+      return t('tools.analyzingAudioTrack');
     default:
       return cleanName.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
   }
@@ -1034,10 +1045,10 @@ export function getToolTargetText(tool: any): string {
     return args.target;
   }
   if (args.target && typeof args.target === 'number') {
-    return `Element #${args.target}`;
+    return t('tools.elementNumber', { index: args.target });
   }
   if (args.index !== undefined) {
-    return `Element #${args.index}`;
+    return t('tools.elementNumber', { index: args.index });
   }
   return args.target_text || args.target_description || args.target_class || args.element || args.element_text || (name !== 'input_text' ? args.text : '') || '';
 }
@@ -1046,26 +1057,26 @@ export function getToolTargetText(tool: any): string {
  * Get input label for tools
  */
 export function getToolInputLabel(tool: any): string {
-  if (!tool || !tool.name) return 'Input';
+  if (!tool || !tool.name) return t('common.input');
   const name = tool.name.toLowerCase().replace(/^(_)?exec_/, '');
   if (name === 'wait_for_delay' || name === 'wait_delay' || name === 'delay' || name === 'wait') {
-    return 'Duration';
+    return t('common.duration');
   }
   if (name === 'swipe' || name === 'scroll' || name === 'drag' || name === 'drag_and_drop') {
     const args = getToolArgs(tool);
     const dir = args.direction || args.gesture || (typeof args.action === 'string' ? args.action : '');
     if (dir && isPureDirectionString(dir)) {
-      return 'Direction';
+      return t('tools.direction');
     }
-    return 'Input';
+    return t('common.input');
   }
   if (name === 'press_key' || name === 'press_home' || name === 'press_back') {
-    return 'Key';
+    return t('tools.key');
   }
   if (name === 'input_text' || name === 'input') {
-    return 'Input Text';
+    return t('tools.inputText');
   }
-  return 'Input';
+  return t('common.input');
 }
 
 /**
@@ -1089,7 +1100,7 @@ export function getToolInputText(tool: any): string {
     return args.time_in_ms ? `${args.time_in_ms}ms` : (args.delay_ms ? `${args.delay_ms}ms` : (args.time ? `${args.time}` : ''));
   }
   if (name === 'long_press' && args.duration) {
-    return `Duration: ${args.duration}ms`;
+    return `${t('common.duration')}: ${args.duration}ms`;
   }
   if (name === 'input_text' || name === 'input') {
     return args.text || args.input_text || '';
@@ -1220,14 +1231,14 @@ export function isToolFailed(tool: any): boolean {
  * Get error message for a failed tool
  */
 export function getToolErrorMessage(tool: any): string {
-  if (!tool) return 'Tool Failed';
+  if (!tool) return t('tools.toolFailed');
   const args = getToolArgs(tool);
-  if (args.status === 'cannot_fix') return 'Status: cannot_fix';
+  if (args.status === 'cannot_fix') return `${t('common.status')}: cannot_fix`;
   if (args.error || args.message || args.failure_reason) {
     return args.error || args.message || args.failure_reason;
   }
   if (tool.error || tool.message) return tool.error || tool.message;
-  return 'Action Failed';
+  return t('tools.actionFailed');
 }
 
 /**
@@ -1286,7 +1297,7 @@ export function extractToolExtraParams(toolData: any, cache?: WeakMap<any, Actio
     }
 
     let prettyKey = k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    if (lowerK === 'time_in_ms' || lowerK === 'delay_ms') prettyKey = 'Delay';
+    if (lowerK === 'time_in_ms' || lowerK === 'delay_ms') prettyKey = t('tools.delay');
 
     result.push({ key: prettyKey, value: valStr });
   }
@@ -1363,7 +1374,7 @@ export function cleanErrorMessage(rawError: any): string {
   }
 
   const errorStr = String(rawError).trim();
-  if (!errorStr) return 'Unknown error';
+  if (!errorStr) return t('tools.unknownError');
 
   // 1. Try regex extraction for "message": "..."
   const doubleQuoteMsgMatch = errorStr.match(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/i);
@@ -1415,5 +1426,5 @@ export function cleanErrorMessage(rawError: any): string {
     .replace(/^(?:LLM\s+(?:Request\s+)?Error\s*:\s*)+/i, '')
     .trim();
 
-  return fallback || 'Unknown error';
+  return fallback || t('tools.unknownError');
 }
